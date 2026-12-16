@@ -147,8 +147,8 @@ fn find_system_font(preferred_names: &[&str], want_mono: bool) -> Option<PathBuf
         PathBuf::from("/usr/local/share/fonts"),
     ];
     if let Ok(home) = std::env::var("HOME") {
-        roots.push(PathBuf::from(home).join(".local/share/fonts"));
-        roots.push(PathBuf::from(home).join(".fonts"));
+        roots.push(PathBuf::from(&home).join(".local/share/fonts"));
+        roots.push(PathBuf::from(&home).join(".fonts"));
     }
 
     let mut all_ttfs = Vec::new();

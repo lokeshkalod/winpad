@@ -549,8 +549,8 @@ fn handle_editor_key(
     cw: i32,
     ch: i32,
 ) {
-    if ctrl {
-        match sym_low {
+    if ctrl && sym_low <= 0x7F {
+        match sym_low as u8 {
             b'n' | b'N' => {
                 let act = if shift { MenuAction::NewWindow } else { MenuAction::New };
                 execute_action(app, fonts, conn, win, atoms, act, cw, ch);
@@ -910,8 +910,9 @@ fn handle_dialog_key(
 
     let mut close_dialog = false;
     let mut jump_to_cursor = false;
+    let mut dialog = std::mem::replace(&mut app.dialog, DialogKind::None);
 
-    match &mut app.dialog {
+    match &mut dialog {
         DialogKind::Find { query, not_found, match_case } => {
             if sym == 0xFF08 {
                 query.pop();
@@ -1002,8 +1003,8 @@ fn handle_dialog_key(
         DialogKind::None => {}
     }
 
-    if close_dialog {
-        app.dialog = DialogKind::None;
+    if !close_dialog {
+        app.dialog = dialog;
     }
     if jump_to_cursor {
         app.ensure_cursor_visible(fonts, cw, ch);
@@ -1015,8 +1016,9 @@ fn handle_dialog_click(app: &mut App, fonts: &mut FontEngine, cw: i32, ch: i32) 
     let my = app.mouse_y;
     let mut next_dialog: Option<DialogKind> = None;
     let mut jump_to_cursor = false;
+    let mut dialog = std::mem::replace(&mut app.dialog, DialogKind::None);
 
-    match &mut app.dialog {
+    match &mut dialog {
         DialogKind::Find { query, match_case, not_found } => {
             let dx = (cw - 380) / 2;
             let dy = 60;
@@ -1206,9 +1208,7 @@ fn handle_dialog_click(app: &mut App, fonts: &mut FontEngine, cw: i32, ch: i32) 
         DialogKind::None => {}
     }
 
-    if let Some(d) = next_dialog {
-        app.dialog = d;
-    }
+    app.dialog = next_dialog.unwrap_or(dialog);
     if jump_to_cursor {
         app.ensure_cursor_visible(fonts, cw, ch);
     }
