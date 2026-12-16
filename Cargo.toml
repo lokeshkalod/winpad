@@ -1,0 +1,17 @@
+[package]
+name = "winpad"
+version = "0.1.0"
+edition = "2021"
+description = "Ultra-lightweight Windows Notepad clone for Linux written in pure Rust"
+license = "MIT"
+
+[dependencies]
+x11rb = "0.13"
+fontdue = "0.9"
+
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true
