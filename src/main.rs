@@ -211,7 +211,7 @@ fn main() {
         );
 
     conn.create_window(
-        COPY_DEPTH_FROM_PARENT,
+        x11rb::COPY_DEPTH_FROM_PARENT,
         win,
         screen.root,
         120,
